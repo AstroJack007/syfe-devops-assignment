@@ -1,0 +1,45 @@
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: pod-cpu-alerts
+  labels:
+    release: monitoring
+    prometheus: kube-prometheus-prometheus
+spec:
+  groups:
+    - name: pod-cpu-usage
+      interval: 30s
+      rules:
+        - alert: PodCPUUsageHigh
+          expr: |
+            sum(rate(container_cpu_usage_seconds_total{namespace="default", container!="", container!="POD"}[5m])) by (pod, container) > 0.8
+          for: 2m
+          labels:
+            severity: warning
+            namespace: default
+          annotations:
+            summary: "Pod {{ "{{" }} $labels.pod {{ "}}" }} has high CPU usage"
+            description: "Container {{ "{{" }} $labels.container {{ "}}" }} in pod {{ "{{" }} $labels.pod {{ "}}" }} is using {{ "{{" }} $value | humanizePercentage {{ "}}" }} CPU (threshold: 80%)"
+            
+        - alert: PodCPUUsageCritical
+          expr: |
+            sum(rate(container_cpu_usage_seconds_total{namespace="default", container!="", container!="POD"}[5m])) by (pod, container) > 0.95
+          for: 1m
+          labels:
+            severity: critical
+            namespace: default
+          annotations:
+            summary: "Pod {{ "{{" }} $labels.pod {{ "}}" }} has critical CPU usage"
+            description: "Container {{ "{{" }} $labels.container {{ "}}" }} in pod {{ "{{" }} $labels.pod {{ "}}" }} is using {{ "{{" }} $value | humanizePercentage {{ "}}" }} CPU (threshold: 95%)"
+            
+        - alert: PodMemoryUsageHigh
+          expr: |
+            sum(container_memory_working_set_bytes{namespace="default", container!="", container!="POD"}) by (pod, container) / 
+            sum(container_spec_memory_limit_bytes{namespace="default", container!="", container!="POD"}) by (pod, container) > 0.8
+          for: 2m
+          labels:
+            severity: warning
+            namespace: default
+          annotations:
+            summary: "Pod {{ "{{" }} $labels.pod {{ "}}" }} has high memory usage"
+            description: "Container {{ "{{" }} $labels.container {{ "}}" }} in pod {{ "{{" }} $labels.pod {{ "}}" }} is using {{ "{{" }} $value | humanizePercentage {{ "}}" }} of its memory limit"

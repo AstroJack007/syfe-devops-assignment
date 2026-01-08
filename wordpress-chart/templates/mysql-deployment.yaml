@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mysql
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mysql
+  template:
+    metadata:
+      labels:
+        app: mysql
+    spec:
+      containers:
+        - name: mysql
+          image: {{ .Values.mysql.image }}
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MYSQL_DATABASE
+              value: {{ .Values.wordpress.db.name }}
+            - name: MYSQL_USER
+              value: {{ .Values.wordpress.db.user }}
+            - name: MYSQL_PASSWORD
+              value: {{ .Values.wordpress.db.password }}
+            - name: MYSQL_ROOT_PASSWORD
+              value: rootpass

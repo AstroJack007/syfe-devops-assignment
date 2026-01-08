@@ -1,0 +1,16 @@
+wordpress:
+  image: wordpress-custom:1.0
+  replicas: 2
+  db:
+    name: wordpress
+    user: wpuser
+    password: wppass
+
+mysql:
+  image: mysql-custom:1.0
+
+nginx:
+  image: nginx-openresty:1.2
+
+persistence:
+  claimName: wordpress-pvc
